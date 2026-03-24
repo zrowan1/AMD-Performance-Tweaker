@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMD Performance Tweaker — UI Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1e1e2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      gap: 40px;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      color: #cdd6f4;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.5;
+    }
+
+    /* ---------- GTK Window ---------- */
+    .window {
+      background: #313244;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      width: 360px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .titlebar {
+      background: #2a2a3c;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.close  { background: #f38ba8; }
+    .dot.min    { background: #f9e2af; }
+    .dot.max    { background: #a6e3a1; }
+
+    .titlebar-text {
+      flex: 1;
+      text-align: center;
+      color: #cdd6f4;
+      font-size: 13px;
+      font-weight: 600;
+      margin-right: 36px; /* balance the dots */
+    }
+
+    .content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      color: #cdd6f4;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+    }
+
+    .frame {
+      background: #2a2a3c;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.07);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .radio-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .radio-row input[type="radio"] {
+      accent-color: #89b4fa;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .radio-row label {
+      color: #cdd6f4;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .profile-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    input[type="text"] {
+      background: #2a2a3c;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 6px;
+      color: #cdd6f4;
+      font-size: 13px;
+      padding: 7px 10px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #89b4fa;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    button:hover { filter: brightness(1.12); }
+    button:active { filter: brightness(0.9); }
+
+    .btn-save   { background: #89b4fa; color: #1e1e2e; }
+    .btn-cancel { background: #45475a; color: #cdd6f4; }
+
+    /* ---------- Toast ---------- */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #a6e3a1;
+      color: #1e1e2e;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------- Gaming mode badge ---------- */
+    .mode-tabs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tab {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #a6adc8;
+      background: transparent;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: #89b4fa;
+      color: #1e1e2e;
+      border-color: transparent;
+    }
+
+    /* ---------- Gaming mode panel ---------- */
+    .gaming-panel {
+      background: #313244;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      width: 360px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      display: none;
+    }
+
+    .gaming-panel.visible { display: block; }
+
+    .gaming-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .profile-card {
+      background: #2a2a3c;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.07);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .profile-card:hover { background: #33334a; }
+
+    .profile-card.active {
+      border-color: #89b4fa;
+      background: rgba(137,180,250,0.08);
+    }
+
+    .profile-name { color: #cdd6f4; font-size: 13px; font-weight: 600; }
+    .profile-tags { display: flex; gap: 6px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tag.gpu-perf  { background: rgba(243,139,168,0.2); color: #f38ba8; }
+    .tag.gpu-bal   { background: rgba(137,180,250,0.2); color: #89b4fa; }
+    .tag.gpu-eff   { background: rgba(166,227,161,0.2); color: #a6e3a1; }
+    .tag.cpu-perf  { background: rgba(249,226,175,0.2); color: #f9e2af; }
+    .tag.cpu-bal   { background: rgba(137,180,250,0.2); color: #89b4fa; }
+    .tag.cpu-eff   { background: rgba(166,227,161,0.2); color: #a6e3a1; }
+
+    .cycle-hint {
+      color: #6c7086;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .window.hidden, .gaming-panel.hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <h1>AMD Performance Tweaker — UI Preview</h1>
+
+  <!-- Mode tabs -->
+  <div class="mode-tabs">
+    <button class="tab active" onclick="switchMode('desktop')">Desktop Mode</button>
+    <button class="tab" onclick="switchMode('gaming')">Gaming Mode</button>
+  </div>
+
+  <!-- Desktop mode: GTK overlay -->
+  <div class="window" id="desktop-panel">
+    <div class="titlebar">
+      <div class="dot close"></div>
+      <div class="dot min"></div>
+      <div class="dot max"></div>
+      <div class="titlebar-text">AMD Performance Tweaker</div>
+    </div>
+    <div class="content">
+
+      <div>
+        <div class="section-label">GPU Power</div>
+        <div class="frame">
+          <label class="radio-row"><input type="radio" name="gpu" value="performance" /> <label>Performance</label></label>
+          <label class="radio-row"><input type="radio" name="gpu" value="balanced" checked /> <label>Balanced</label></label>
+          <label class="radio-row"><input type="radio" name="gpu" value="efficiency" /> <label>Efficiency</label></label>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">CPU Power</div>
+        <div class="frame">
+          <label class="radio-row"><input type="radio" name="cpu" value="performance" /> <label>Performance</label></label>
+          <label class="radio-row"><input type="radio" name="cpu" value="balanced" checked /> <label>Balanced</label></label>
+          <label class="radio-row"><input type="radio" name="cpu" value="efficiency" /> <label>Efficiency</label></label>
+        </div>
+      </div>
+
+      <div class="profile-row">
+        <div class="section-label">Save as Profile</div>
+        <input type="text" id="profile-name" value="My_Profile" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-cancel" onclick="showToast('Cancelled.')">Cancel</button>
+        <button class="btn-save" onclick="saveProfile()">Save Profile</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Gaming mode: profile list -->
+  <div class="gaming-panel" id="gaming-panel">
+    <div class="titlebar">
+      <div class="dot close"></div>
+      <div class="dot min"></div>
+      <div class="dot max"></div>
+      <div class="titlebar-text">Gaming Mode — Select a Profile</div>
+    </div>
+    <div class="gaming-content">
+
+      <div class="profile-card active" onclick="selectProfile(this, 'Cyberpunk_Heavy')">
+        <div class="profile-name">Cyberpunk_Heavy</div>
+        <div class="profile-tags">
+          <span class="tag gpu-perf">GPU: Perf</span>
+          <span class="tag cpu-eff">CPU: Eff</span>
+        </div>
+      </div>
+
+      <div class="profile-card" onclick="selectProfile(this, 'Cyberpunk_Light')">
+        <div class="profile-name">Cyberpunk_Light</div>
+        <div class="profile-tags">
+          <span class="tag gpu-bal">GPU: Bal</span>
+          <span class="tag cpu-bal">CPU: Bal</span>
+        </div>
+      </div>
+
+      <div class="profile-card" onclick="selectProfile(this, 'Default')">
+        <div class="profile-name">Default</div>
+        <div class="profile-tags">
+          <span class="tag gpu-bal">GPU: Bal</span>
+          <span class="tag cpu-bal">CPU: Bal</span>
+        </div>
+      </div>
+
+      <div class="cycle-hint">Hold <strong>Select</strong> to cycle → haptic feedback confirms switch</div>
+
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    function switchMode(mode) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('desktop-panel').style.display = mode === 'desktop' ? '' : 'none';
+      document.getElementById('gaming-panel').style.display = mode === 'gaming' ? 'block' : 'none';
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('profile-name').value.trim() || 'Unnamed';
+      const gpu = document.querySelector('input[name="gpu"]:checked').value;
+      const cpu = document.querySelector('input[name="cpu"]:checked').value;
+      showToast(`Saved: ${name} (GPU: ${gpu}, CPU: ${cpu})`);
+    }
+
+    function selectProfile(el, name) {
+      document.querySelectorAll('.profile-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      showToast(`Profile: ${name} — applied + haptic feedback`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
