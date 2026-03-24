@@ -1,0 +1,26 @@
+{
+  "profiles": [
+    {
+      "name": "Cyberpunk_Heavy",
+      "gpu_power": "performance",
+      "cpu_power": "efficiency"
+    },
+    {
+      "name": "Cyberpunk_Light",
+      "gpu_power": "balanced",
+      "cpu_power": "balanced"
+    },
+    {
+      "name": "Default",
+      "gpu_power": "balanced",
+      "cpu_power": "balanced"
+    }
+  ],
+  "current_profile_index": 0,
+  "state_snapshot": {
+    "gpu_power": "balanced",
+    "cpu_power": "balanced",
+    "timestamp": 0,
+    "game_active": false
+  }
+}
